@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test T1 v2 – Introducció al Sistema Nerviós</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Mulish:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--accent:#4f8ef7;--green:#3ecf8e;--red:#f75f5f;--text:#e8eaf0;--muted:#6b7280;--border:rgba(255,255,255,0.08);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Mulish',sans-serif;min-height:100vh;padding:0 0 60px 0;}
+.hero{background:linear-gradient(135deg,#1a1d27 0%,#0f1117 100%);border-bottom:1px solid var(--border);padding:40px 32px 32px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:400px;height:200px;background:radial-gradient(ellipse,rgba(79,142,247,0.15),transparent 70%);pointer-events:none;}
+.badge{display:inline-block;background:rgba(79,142,247,0.15);border:1px solid rgba(79,142,247,0.3);color:var(--accent);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:14px;}
+.hero h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text);margin-bottom:8px;}
+.hero p{color:var(--muted);font-size:14px;}
+.stats-bar{display:flex;justify-content:center;gap:32px;margin-top:24px;}
+.stat{text-align:center;}
+.stat-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--accent);}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.container{max-width:700px;margin:0 auto;padding:0 24px;}
+.progress-wrap{max-width:100%;padding:0;margin-top:28px;}
+.progress-info{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;}
+.progress-bar{height:4px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#7eb8ff);border-radius:4px;transition:width 0.4s ease;}
+.question-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:28px;animation:fadeUp 0.3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.q-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+.q-text{font-family:'Syne',sans-serif;font-size:17px;font-weight:600;line-height:1.5;color:var(--text);margin-bottom:22px;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.opt{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:14px 18px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text);transition:all 0.15s ease;display:flex;align-items:flex-start;gap:12px;text-align:left;}
+.opt:hover:not(.disabled){border-color:rgba(79,142,247,0.4);background:rgba(79,142,247,0.07);}
+.opt-letter{width:24px;height:24px;background:rgba(255,255,255,0.06);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--muted);}
+.opt.correct{border-color:var(--green)!important;background:rgba(62,207,142,0.08)!important;}
+.opt.correct .opt-letter{background:var(--green);color:#0f1117;}
+.opt.wrong{border-color:var(--red)!important;background:rgba(247,95,95,0.08)!important;}
+.opt.wrong .opt-letter{background:var(--red);color:white;}
+.opt.disabled{cursor:default;}
+.feedback{margin-top:16px;border-radius:12px;overflow:hidden;display:none;}
+.fb-header{padding:14px 18px 10px;display:flex;align-items:center;gap:10px;}
+.fb-header.correct{background:rgba(62,207,142,0.12);border:1px solid rgba(62,207,142,0.2);border-bottom:none;border-radius:12px 12px 0 0;}
+.fb-header.wrong{background:rgba(247,95,95,0.12);border:1px solid rgba(247,95,95,0.2);border-bottom:none;border-radius:12px 12px 0 0;}
+.fb-icon{font-size:18px;}
+.fb-verdict{font-size:14px;font-weight:700;}
+.fb-verdict.correct{color:#3ecf8e;}
+.fb-verdict.wrong{color:#f75f5f;}
+.fb-body{padding:14px 18px;font-size:13px;line-height:1.7;}
+.fb-body.correct{background:rgba(62,207,142,0.05);border:1px solid rgba(62,207,142,0.2);border-top:none;border-radius:0 0 0 0;color:#c5f5e3;}
+.fb-body.wrong{background:rgba(247,95,95,0.05);border:1px solid rgba(247,95,95,0.2);border-top:none;border-radius:0 0 0 0;color:#ffd0d0;}
+.fb-body strong{color:white;}
+.teoria-box{margin-top:0;background:rgba(79,142,247,0.07);border:1px solid rgba(79,142,247,0.2);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;}
+.teoria-header{padding:10px 16px;display:flex;align-items:center;gap:8px;background:rgba(79,142,247,0.1);border-bottom:1px solid rgba(79,142,247,0.15);}
+.teoria-header span{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);}
+.teoria-content{padding:14px 16px;font-size:12.5px;line-height:1.75;color:#c5d5f5;}
+.teoria-content strong{color:white;}
+.pill{display:inline-block;background:rgba(79,142,247,0.2);border:1px solid rgba(79,142,247,0.3);color:#a8c8ff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;margin:2px 2px;}
+.teoria-content ul{list-style:none;margin-top:10px;}
+.teoria-content ul li{padding-left:16px;position:relative;margin-bottom:5px;}
+.teoria-content ul li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:11px;}
+.btn-next{display:none;width:100%;margin-top:16px;padding:14px;background:var(--accent);color:white;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;border:none;border-radius:10px;cursor:pointer;transition:background 0.15s;}
+.btn-next:hover{background:#6ba3ff;}
+.results{display:none;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px 28px;margin-top:28px;text-align:center;animation:fadeUp 0.4s ease;}
+.score-circle{width:110px;height:110px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 20px;font-family:'Syne',sans-serif;}
+.score-circle .score-n{font-size:34px;font-weight:800;}
+.score-circle .score-d{font-size:13px;color:var(--muted);}
+.results h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:8px;}
+.results .sub{color:var(--muted);font-size:14px;margin-bottom:28px;}
+.results-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;text-align:left;}
+.rb-item{background:var(--surface2);border-radius:10px;padding:14px 16px;}
+.rb-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.rb-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;}
+.rb-val.green{color:var(--green);}
+.rb-val.red{color:var(--red);}
+.btn-retry{padding:14px 32px;background:var(--accent);color:white;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;border:none;border-radius:10px;cursor:pointer;}
+.msg{font-size:22px;margin-bottom:8px;}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="badge">FCH II · Infermeria UAB</div>
+  <h1>Test T1 — Introducció al SN</h1>
+  <p>Preguntes estil examen · Resposta correcta + teoria explicada</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">15</div><div class="stat-label">Preguntes</div></div>
+    <div class="stat"><div class="stat-num">~25</div><div class="stat-label">Minuts</div></div>
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Opcions</div></div>
+  </div>
+</div>
+<div class="container">
+  <div class="progress-wrap">
+    <div class="progress-info"><span id="prog-text">Pregunta 1 de 15</span><span id="prog-pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="question-card" id="q-card">
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Següent pregunta →</button>
+  </div>
+  <div class="results" id="results">
+    <div class="score-circle" id="score-circle"><span class="score-n" id="score-n"></span><span class="score-d" id="score-d"></span></div>
+    <div class="msg" id="res-msg"></div>
+    <h2 id="res-title"></h2>
+    <p class="sub" id="res-sub"></p>
+    <div class="results-breakdown">
+      <div class="rb-item"><div class="rb-label">Correctes</div><div class="rb-val green" id="rb-ok"></div></div>
+      <div class="rb-item"><div class="rb-label">Incorrectes</div><div class="rb-val red" id="rb-ko"></div></div>
+      <div class="rb-item"><div class="rb-label">Percentatge</div><div class="rb-val" id="rb-pct"></div></div>
+      <div class="rb-item"><div class="rb-label">Nota (0-10)</div><div class="rb-val" id="rb-nota"></div></div>
+    </div>
+    <button class="btn-retry" onclick="restart()">🔄 Tornar a fer el test</button>
+  </div>
+</div>
+<script>
+const Q=[
+{q:"Quina és la massa aproximada del sistema nerviós en un adult?",opts:["5 kg (~8% de la massa corporal)","2,3 kg (~3% de la massa corporal)","1,2 kg (~2% de la massa corporal)","4 kg (~6% de la massa corporal)"],c:1,v:"✅ Correcte!",e:"El SN pesa aproximadament <strong>2,3 kg</strong>, equivalents al <strong>3% de la massa corporal</strong>. El cervell sol representar uns 1,4 kg.",pills:["Cervell: 10¹¹ neurones","ME: 10⁸ neurones","12 parells cranials","31 parells raquidis"],t:"<ul><li>El <strong>cervell</strong> conté ~<strong>10¹¹ neurones</strong> i els <strong>12 parells de nervis cranials</strong></li><li>La <strong>medul·la espinal</strong> conté ~<strong>10⁸ neurones</strong> i els <strong>31 parells de nervis raquidis</strong></li><li>El SN controla el cos de forma <strong>ràpida</strong> (bioelèctrica), <strong>dirigida</strong> (cèl·lula a cèl·lula) i <strong>integrada</strong></li><li>A diferència de les hormones (que van per tot el cos), el SN arriba a dianes <strong>específiques</strong></li></ul>"},
+{q:"Quantes neurones té aproximadament el cervell humà?",opts:["10⁵ neurones","10⁸ neurones","10¹¹ neurones","10¹⁴ neurones"],c:2,v:"✅ Correcte!",e:"El cervell té aproximadament <strong>10¹¹</strong> (cent mil milions) de neurones. La medul·la espinal té 10⁸. Sempre: cervell > medul·la.",pills:["Cervell: 10¹¹","ME: 10⁸","Sinapsis: ~10¹⁵","Neuròglia: 5× neurones"],t:"<ul><li>A més de les neurones, hi ha ~<strong>5× més cèl·lules de neuròglia</strong> (astròcits, oligodendròcits, micròglia)</li><li>Cada neurona pot establir fins a <strong>10.000 connexions sinàptiques</strong></li><li>El nombre total de sinapsis al cervell és d'uns <strong>10¹⁴–10¹⁵</strong></li><li>La neuròglia <strong>NO transmet</strong> impulsos però és essencial per nutrició, mielina i immunitat</li></ul>"},
+{q:"Un pacient amb lesió total del còrtex cerebral però amb tronc encèfal i medul·la espinal intactes... quin comportament seria esperable?",opts:["Mort cerebral immediata","Mantindria les funcions vegetatives (respiració, FC) però perdria consciència i moviment voluntari","Mantindria la consciència però perdria el moviment","Cap canvi funcional"],c:1,v:"✅ Correcte!",e:"Les estructures inferiors (tronc + medul·la) mantenen la <strong>vida vegetativa</strong> autònomament. El còrtex és necessari per consciència i voluntat, però no per respirar.",pills:["Nivell medular: reflexos","Encèfal inferior: vida vegetativa","Còrtex: consciència + voluntat"],t:"<ul><li><strong>Nivell medular:</strong> reflexos segmentaris (retirar mà en tocar el foc)</li><li><strong>Encèfal inferior</strong> (tronc, hipotàlem, cerebel): funcions inconscients i vegetatives: respiració, FC, TA, temperatura</li><li><strong>Còrtex (encèfal superior):</strong> consciència, moviment voluntari, memòria, aprenentatge</li><li>Les estructures inferiors <strong>viuen sense el còrtex</strong>, però no al revés</li><li>Explica la diferència entre <strong>mort cerebral</strong> (tronc aturat) i <strong>estat vegetatiu</strong> (tronc actiu, còrtex no)</li></ul>"},
+{q:"Quina és la PRINCIPAL diferència entre la transmissió nerviosa i la transmissió hormonal?",opts:["Les hormones actuen més ràpid","La transmissió nerviosa és ràpida i dirigida; la hormonal és lenta i distribuïda per tot el cos","La nerviosa usa proteïnes; la hormonal usa ions","Les hormones actuen sobre músculs; els nervis sobre glàndules"],c:1,v:"✅ Correcte!",e:"El SN actua en <strong>mil·lisegons</strong>, de cèl·lula a cèl·lula. Les hormones viatgen per la sang i actuen en <strong>minuts a hores</strong>.",pills:["SN: ms, dirigit","SE: min-hores, difús","Tots dos → homeòstasi"],t:"<ul><li><strong>SN:</strong> missatger = potencial d'acció (elèctric) + neurotransmissors (sinapsi)</li><li><strong>SE:</strong> missatger = hormones (químic via sang)</li><li>Velocitat SN: <strong>0.5–120 m/s</strong> (depèn de mielina)</li><li>Velocitat SE: <strong>minuts a hores</strong>, efectes sovint més duradors</li><li>L'hipotàlem = gran nexe: rep ordres del SN i envia ordres hormonals a la hipòfisi</li></ul>"},
+{q:"Quin tipus de cèl·lula glial forma la BARRERA HEMATOENCEFÀLICA (BHE)?",opts:["Micròglia","Oligodendròcits","Astròcits (juntament amb cèl·lules endotelials i membrana basal)","Cèl·lules de Schwann"],c:2,v:"✅ Correcte!",e:"BHE = <strong>cèl·lules endotelials</strong> + <strong>membrana basal</strong> + <strong>prolongacions d'astròcits</strong>. Protegeix el SNC de tòxics, bacteris i molts fàrmacs.",pills:["BHE = endoteli + MB + astròcits","Glucosa i O₂: passen","Proteïnes grans: NO passen"],t:"<ul><li>La BHE permet: <strong>glucosa</strong> (GLUT1), <strong>O₂/CO₂</strong> (difusió), aminoàcids essencials</li><li>Bloqueja: proteïnes grans, toxines, molts fàrmacs, patògens</li><li>Zones sense BHE: hipòfisi, plexe coroide → permeten monitorar el plasma sanguini</li><li><strong>Astròcits:</strong> també fan nutrició neuronal, recaptació glutamat, regulació K⁺ extracel·lular</li><li>Meningitis o AVC → comprometen la BHE</li></ul>"},
+{q:"En quina diferència clau es basen les cèl·lules de Schwann respecte als oligodendròcits?",opts:["Oligodendròcits al SNP, Schwann al SNC","Schwann: mielina al SNP + regeneració; oligodendròcits: mielina al SNC però NO regeneració","Totes dues formen mielina al SNC","Schwann no formen mielina"],c:1,v:"✅ Correcte!",e:"<strong>Schwann (SNP):</strong> mielina + regeneració possible. <strong>Oligodendròcits (SNC):</strong> mielina però NO regeneració → per això les lesions medul·lars son devastadores.",pills:["Schwann: SNP, 1 axó","Oligodendròcit: SNC, fins 50 axons","SNC NO regenera","SNP SÍ regenera"],t:"<ul><li><strong>Cèl·lules de Schwann:</strong> 1 cèl·lula = 1 segment d'1 axó. En lesió: proliferen, formen 'tub' guia → regeneració ~1 mm/dia</li><li><strong>Oligodendròcits:</strong> 1 cèl·lula mielinitza fins a <strong>50 axons</strong> al SNC</li><li>Regeneració SNC inhibida per: <strong>cicatriu glial</strong> (astròcits reactius), proteïnes inhibidores (Nogo, MAG)</li><li><strong>Esclerosi Múltiple:</strong> desmielinització SNC → oligodendròcits atacats per error</li><li><strong>Guillain-Barré:</strong> desmielinització SNP → pot recuperar-se!</li></ul>"},
+{q:"Quina és la funció ESPECÍFICA de la micròglia en el SNC?",opts:["Formar la beina de mielina","Produir el LCR","Actuar com a cèl·lules del sistema immunitari innat: fagocitosi i secreció de citocines","Transmetre impulsos nerviosos"],c:2,v:"✅ Correcte!",e:"La micròglia = <strong>cèl·lula immune del SNC</strong>. Deriva dels macròfags i adopta forma ameboide per fagocitar quan s'activa.",pills:["Micròglia = macròfag del SNC","Repòs: ramificada","Activa: ameboide + fagocitosi"],t:"<ul><li><strong>Repòs:</strong> forma ramificada/estrellada, vigilant constant del parènquima cerebral</li><li><strong>Activada:</strong> forma ameboide → fagocita cèl·lules mortes, bacteris, virus</li><li>Secreta <strong>citocines pro-inflamatòries</strong> (IL-1β, TNF-α) i factors neurotròfics (BDNF)</li><li>Micròglia crònicament activada → <strong>neuroinflamació</strong> → s'associa a Alzheimer, Parkinson, ELA</li><li>4 tipus neuròglia: <strong>astròcits · oligodendròcits · micròglia · cèl·lules ependimals</strong></li></ul>"},
+{q:"La intensitat d'un estímul dolorós es codifica en el sistema nerviós principalment per:",opts:["L'amplitud dels PA (PA més grans = més dolor)","La freqüència dels PA: estímul fort → més PA per segon","El tipus de neurotransmissor alliberat","La velocitat de conducció"],c:1,v:"✅ Correcte!",e:"Tots els PA d'una neurona tenen la <strong>mateixa amplitud</strong> (llei tot-o-res). La intensitat = <strong>freqüència de PA</strong>.",pills:["Tot-o-res: amplitud sempre igual","Intensitat = freqüència PA","Localització = quina fibra"],t:"<ul><li><strong>Llei del tot-o-res:</strong> un PA es dispara completament o no. Amplitud sempre ~100 mV</li><li><strong>Codificació intensitat:</strong> freqüència (rate coding). Intens → molts PA/s. Feble → pocs PA/s</li><li><strong>Codificació localització:</strong> quina fibra s'activa (labeled line code)</li><li>Rang freqüències: ~1 PA/s (mínim) → ~1000 PA/s (màxim)</li><li>Estímul intens → activar <strong>més receptors</strong> = més fibres actives (sumació espacial)</li></ul>"},
+{q:"Un pacient té una lesió a la substància blanca de la medul·la espinal. Quina estructura es veu afectada principalment?",opts:["Els cossos de les neurones motores","Els ganglis raquidis","Els axons mielínics de les vies ascendents i descendents","El LCR que envolta la medul·la"],c:2,v:"✅ Correcte!",e:"ME: substància <strong>blanca</strong> (perifèria) = axons mielínics de les vies. Substància <strong>grisa</strong> (centre, H) = cossos neuronals.",pills:["ME: gris centre, blanc perifèria","Cervell: al revés","Arrel dorsal = sensorial","Arrel ventral = motora"],t:"<ul><li><strong>Medul·la espinal:</strong> grisa al CENTRE (H) → cossos neuronals. Blanca a la PERIFÈRIA → axons mielínics</li><li><strong>Cervell:</strong> al REVÉS: còrtex gris exterior + substància blanca interior</li><li>Asta anterior ME: <strong>motoneurones</strong> α i γ</li><li>Asta posterior ME: <strong>neurones sensorials de 2n ordre</strong></li><li>Asta lateral (T1-L2): preganglionars del <strong>simpàtic</strong></li></ul>"},
+{q:"Quines son les dues zones del cervell adult on s'ha demostrat neurogènesi?",opts:["Còrtex prefrontal i cerebel","Gir dentat de l'hipocamp i zona subventricular (SVZ)","Tàlem i hipotàlem","Tronc encèfal i medul·la espinal"],c:1,v:"✅ Correcte!",e:"Neurogènesi adulta: <strong>Gir dentat (DG) de l'hipocamp</strong> (memòria) i <strong>SVZ</strong> (noves neurones → bulb olfactori).",pills:["Hipocamp DG: memòria","SVZ: bulb olfactori","Exercici ↑ neurogènesi","Estrès ↓ neurogènesi"],t:"<ul><li><strong>Gir dentat (DG) hipocamp:</strong> ~700 noves neurones/dia en humans. Clau per <strong>memòria episòdica i aprenentatge</strong></li><li><strong>SVZ:</strong> noves neurones migren pel 'rostral migratory stream' cap al <strong>bulb olfactori</strong></li><li>Estimulen neurogènesi: <strong>exercici físic aeròbic</strong>, aprenentatge, estímuls nous, BDNF</li><li>Inhibeixen: <strong>estrès crònic</strong>, edat, alcohol, privació de son</li><li>Fora d'aquestes zones: neurones danyades <strong>NO es substitueixen</strong></li></ul>"},
+{q:"El LCR es forma principalment a:",opts:["La medul·la espinal, l'espai epidural","L'espai subaracnoïdal","El plexe coroide dels ventricles cerebrals","Les cèl·lules endotelials de la BHE"],c:2,v:"✅ Correcte!",e:"LCR = format al <strong>plexe coroide</strong> dels ventricles. Renovat <strong>3-4 vegades/dia</strong> (~150 ml en total).",pills:["Plexe coroide → producció","150 ml total","Renovat 3-4×/dia","Pacchioni → reabsorció"],t:"<ul><li><strong>Producció:</strong> ~500 ml/dia. Total circulant: ~150 ml</li><li><strong>Circulació:</strong> ventricles laterals → III → aqüeducte Silvio → IV → espai subaracnoïdal</li><li><strong>Reabsorció:</strong> granulacions aracnoïdals (Pacchioni) → sinus venosos cerebrals</li><li><strong>Funcions:</strong> protecció mecànica, homeòstasi iònica, eliminació residus</li><li><strong>Punció lumbar:</strong> entre L3-L4 per analitzar LCR (meningitis, HSA)</li><li><strong>Hidrocefàlia:</strong> acumulació LCR → ↑ pressió intracranial</li></ul>"},
+{q:"Composició del LCR comparada amb el plasma:",opts:["Més glucosa i més proteïnes","Menys glucosa (la meitat) i molt menys proteïnes (1/100), però lleugerament més Na⁺ i Cl⁻","Mateixa composició, sense cèl·lules","Més proteïnes però menys glucosa"],c:1,v:"✅ Correcte!",e:"LCR vs plasma: <strong>½ glucosa</strong>, <strong>1/100 proteïnes</strong>, lleugerament ↑ Na⁺/Cl⁻. Alteracions en punció = patologia.",pills:["Glucosa: ½ plasma","Proteïnes: 1/100 plasma","Na⁺/Cl⁻: ↑ lleuger","0-5 leucòcits/μl normal"],t:"<ul><li><strong>Glucosa LCR:</strong> 45-80 mg/dl (plasma: 70-110). Baixa en meningitis bacteriana</li><li><strong>Proteïnes LCR:</strong> 15-45 mg/dl (plasma: 6000-8000). Altes en Guillain-Barré, meningitis</li><li><strong>Cèl·lules normals:</strong> 0-5 leucòcits/μl, cap eritròcit. Augment → meningitis o HSA</li><li><strong>Pressió normal:</strong> 10-20 cmH₂O en decúbit lateral</li></ul>"},
+{q:"Quin nivell funcional del SN controla les funcions vegetatives inconscients (respiració, FC)?",opts:["Còrtex cerebral","Encèfal inferior (tronc, hipotàlem, cerebel, diencèfal)","Medul·la espinal","SNP"],c:1,v:"✅ Correcte!",e:"L'<strong>encèfal inferior</strong> (tronc, hipotàlem, cerebel, diencèfal) = funcions vegetatives inconscients. El còrtex afegeix consciència i voluntat.",pills:["Tronc: respiració, FC","Hipotàlem: temperatura, gana","Cerebel: coordinació","Tàlem: porta del còrtex"],t:"<ul><li><strong>Tronc encèfal</strong> (bulb + pont + mesencèfal): centres respiratori, cardiovascular, deglució, reflexos oculomotors</li><li><strong>Hipotàlem:</strong> regulació temperatura, set, gana, son, TA, ritmes circadians, SNA</li><li><strong>Cerebel:</strong> coordinació motora, equilibri, aprenentatge motor — tot <strong>inconscient</strong></li><li>El tàlem = <strong>'porta' del còrtex</strong>: tota la informació sensorial hi passa (excepte l'olfacte)</li></ul>"},
+{q:"En l'arrel DORSAL d'un nervi raquidi es troben principalment:",opts:["Axons motors de les motoneurones alfes","Axons sensorials amb cossos neuronals als ganglis raquidis","Fibres autònomes simpàtiques","Vasos sanguinis"],c:1,v:"✅ Correcte!",e:"Regla: <strong>Dorsal = Sensorial</strong>. Arrel dorsal: axons sensorials, cossos als ganglis raquidis. <strong>Ventral = Motor</strong>.",pills:["Dorsal = Sensorial","Ventral = Motor","Gangli raquidi = cossos sensorials","Nervi mixt = D + V"],t:"<ul><li><strong>Arrel DORSAL (posterior):</strong> fibres sensorials aferents. Cossos als <strong>ganglis raquidis</strong> (fora de la ME)</li><li><strong>Arrel VENTRAL (anterior):</strong> fibres motores eferents. Cossos a les <strong>banyes anteriors</strong> de la ME</li><li>Lesió arrel dorsal → <strong>anestèsia</strong> sense paràlisi</li><li>Lesió arrel ventral → <strong>paràlisi flàccida</strong> sense pèrdua sensorial</li><li>Estructura del nervi perifèric: <strong>endoneuri → perineuri → epineuri</strong></li></ul>"},
+{q:"Per quin mecanisme els axons mielínics condueixen l'impuls MÉS RÀPIDAMENT?",opts:["La mielina augmenta el diàmetre de l'axó","Conducció saltatòria: el PA 'salta' entre nodes de Ranvier","La mielina accelera la producció d'ATP","Els axons mielínics alliberen més NT"],c:1,v:"✅ Correcte!",e:"La mielina actua com a <strong>aïllant elèctric</strong>. El PA <strong>salta</strong> de node de Ranvier en node: molt més ràpid i eficient.",pills:["Aα: 70-120 m/s (mielina gruixuda)","Aδ: 6-30 m/s","C: 0.5-2 m/s (amielíniques)","EM = desmielinització SNC"],t:"<ul><li><strong>Nodes de Ranvier:</strong> zones sense mielina, alta densitat de canals Na⁺ → el PA es regenera aquí</li><li><strong>Conducció saltatòria:</strong> el corrent salta d'un node al següent (~1-2 mm) → molt ràpid i eficient energèticament</li><li>Fibres <strong>Aα</strong>: 70-120 m/s | <strong>Aβ</strong>: 30-70 m/s | <strong>Aδ</strong>: 6-30 m/s | <strong>C</strong>: 0.5-2 m/s</li><li>Avantatge: bomba Na⁺/K⁺ treballa només als nodes → menys ATP consumit</li><li><strong>Esclerosi Múltiple:</strong> desmielinització → ↓↓ velocitat conducció → símptomes neurològics</li></ul>"}
+];
+
+let cur=0,score=0,answered=false;
+
+function render(){
+  const q=Q[cur];
+  document.getElementById('q-num').textContent=`Pregunta ${cur+1} de ${Q.length}`;
+  document.getElementById('q-text').textContent=q.q;
+  const pct=Math.round((cur/Q.length)*100);
+  document.getElementById('prog-text').textContent=`Pregunta ${cur+1} de ${Q.length}`;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  answered=false;
+  document.getElementById('feedback').style.display='none';
+  document.getElementById('btn-next').style.display='none';
+  const opts=document.getElementById('options');
+  opts.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-letter">${l}</span><span>${q.opts[i]}</span>`;
+    btn.onclick=()=>selectAnswer(i);
+    opts.appendChild(btn);
+  });
+  const card=document.getElementById('q-card');
+  card.style.animation='none';card.offsetHeight;card.style.animation='fadeUp 0.3s ease';
+}
+
+function selectAnswer(i){
+  if(answered)return;
+  answered=true;
+  const q=Q[cur];
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  const ok=(i===q.c);
+  if(ok){score++;opts[i].classList.add('correct');}
+  else{opts[i].classList.add('wrong');opts[q.c].classList.add('correct');}
+  const pillsHtml=q.pills.map(p=>`<span class="pill">${p}</span>`).join('');
+  const fb=document.getElementById('feedback');
+  fb.style.display='block';
+  fb.innerHTML=`
+    <div class="fb-header ${ok?'correct':'wrong'}">
+      <span class="fb-icon">${ok?'✅':'❌'}</span>
+      <span class="fb-verdict ${ok?'correct':'wrong'}">${ok?q.v:'Incorrecte — la resposta correcta era l\'opció '+['A','B','C','D'][q.c]}</span>
+    </div>
+    <div class="fb-body ${ok?'correct':'wrong'}">${q.e}</div>
+    <div class="teoria-box">
+      <div class="teoria-header"><span>📚 Teoria clau</span></div>
+      <div class="teoria-content">${pillsHtml}${q.t}</div>
+    </div>`;
+  document.getElementById('btn-next').style.display='block';
+  document.getElementById('btn-next').textContent=cur<Q.length-1?'Següent pregunta →':'Veure resultats →';
+}
+
+function nextQuestion(){cur++;if(cur>=Q.length)showResults();else render();}
+
+function showResults(){
+  document.getElementById('q-card').style.display='none';
+  document.getElementById('results').style.display='block';
+  const pct=Math.round((score/Q.length)*100);
+  const nota=(score/Q.length*10).toFixed(1);
+  const sc=document.getElementById('score-circle');
+  sc.style.background=pct>=70?'rgba(62,207,142,0.15)':pct>=50?'rgba(247,121,79,0.15)':'rgba(247,95,95,0.15)';
+  document.getElementById('score-n').textContent=score;
+  document.getElementById('score-d').textContent=`de ${Q.length}`;
+  document.getElementById('rb-ok').textContent=score;
+  document.getElementById('rb-ko').textContent=Q.length-score;
+  document.getElementById('rb-pct').textContent=pct+'%';
+  document.getElementById('rb-nota').textContent=nota;
+  const r=pct>=80?{m:'🎉',t:'Excel·lent!',s:'Domini sòlid del T1!'}:pct>=60?{m:'👍',t:'Bon resultat!',s:'Repassa les incorrectes i torna a intentar-ho.'}:pct>=40?{m:'📖',t:'Cal repassar!',s:'Llegeix el resum T1 i torna a fer el test.'}:{m:'💪',t:'Torna a estudiar el T1!',s:'Revisa el resum i les seccions de teoria.'};
+  document.getElementById('res-msg').textContent=r.m;
+  document.getElementById('res-title').textContent=r.t;
+  document.getElementById('res-sub').textContent=r.s;
+  document.getElementById('prog-fill').style.width='100%';
+  document.getElementById('prog-pct').textContent='100%';
+  document.getElementById('prog-text').textContent='Completat!';
+}
+
+function restart(){cur=0;score=0;document.getElementById('q-card').style.display='block';document.getElementById('results').style.display='none';render();}
+render();
+</script>
+</body>
+</html>
